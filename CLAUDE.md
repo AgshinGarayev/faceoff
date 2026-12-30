@@ -28,17 +28,19 @@ Live 1v1 AR face-game for iPhone. Swift app, Rust server, shared Rust game rules
 
 ## Commands
 
-Create these in milestone M0 and keep this list correct.
+Keep this list correct.
 
 ```
 docker compose up -d                  # Postgres, Redis, LiveKit
 cargo test --workspace                # all Rust tests
 cargo clippy --workspace -- -D warnings
 cargo run -p server                   # start the server
+scripts/check-no-floats.sh            # fail if game-core uses floating point
 scripts/build-ios-core.sh             # rebuild the Swift package from game-core
+scripts/test-ios.sh                   # build the app and run its tests (xcodebuild)
 ```
 
-Add the `xcodebuild` build and test commands once the iOS project exists.
+Run `scripts/build-ios-core.sh` once before opening `ios/FaceOff.xcodeproj` on a clean checkout.
 
 ## Code style
 

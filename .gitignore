@@ -1,0 +1,16 @@
+/target/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.p8
+*.pem
+
+# Built by scripts/build-ios-core.sh
+/ios/GameCore/GameCoreFFI.xcframework/
+/ios/GameCore/Sources/GameCore/Generated/
+
+# Xcode
+xcuserdata/
+.build/
+DerivedData/
