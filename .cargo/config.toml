@@ -1,0 +1,8 @@
+# Defaults for the local containers in docker-compose.yml, so that `cargo test`
+# and `cargo run` work on a clean checkout. Variables already set in the shell
+# win. A deployed server is not started through Cargo and never sees these.
+[env]
+APP_ENV = "development"
+BIND_ADDR = "127.0.0.1:8080"
+DATABASE_URL = "postgres://faceoff:faceoff@127.0.0.1:55432/faceoff"
+REDIS_URL = "redis://127.0.0.1:6379"

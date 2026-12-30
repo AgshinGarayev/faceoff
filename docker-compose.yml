@@ -1,0 +1,49 @@
+# Local development only. The credentials here are not secrets.
+name: faceoff
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: faceoff
+      POSTGRES_PASSWORD: faceoff
+      POSTGRES_DB: faceoff
+    # Not 5432, which a Postgres installed on the Mac often uses already.
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      # Over TCP: during first start, Postgres briefly answers on its socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "faceoff"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8.12.2-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "${LIVEKIT_NODE_IP:-127.0.0.1}"]
+    environment:
+      # auto_create is off so that a leftover token cannot reopen a closed room
+      # (BLUEPRINT 7.8).
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+        room:
+          auto_create: false
+        keys:
+          devkey: local-development-secret-not-for-production
+    ports:
+      - "${LIVEKIT_BIND:-127.0.0.1}:7880:7880"
+      - "${LIVEKIT_BIND:-127.0.0.1}:7881:7881"
+      - "${LIVEKIT_BIND:-127.0.0.1}:7882:7882/udp"
+
+volumes:
+  postgres:
